@@ -1,0 +1,61 @@
+Ostin Tudor-Mihai 325CD
+
+    In cadrul acestei teme, am rezolvat urmatoarele probleme:
+
+    I) Probleme usoare:
+        1. Feribot: Am abordat problema ca o remodelare a problemei de impartire a unei secvente in subsecvente consecutive cu o suma maxima minima.
+        * functia groupingCount primeste greutatile masinilor si un maxim admis si imi va returna cate grupuri poate forma cu greutatea maxima de maxWeight.
+        * pentru a gasi acest maxWeight eficient, voi proceda astfel: voi aplica cautarea binara pe intervalul
+        [left, right], unde left reprezinta maximul greutatilor (valoarea minima a unui grup), iar right suma tuturor greutatilor (valoarea maxima a unui grup).
+        * aplic countGrouping pe vectorul de greutati si pivot (in cazul cautarii binare, mid) iar
+        daca nr grupurilor formate cu mid greutate este mai mic decat K,inseamna ca pot gasi o valoare mai mica pentru maxim, astfel actualizez ret si continui 
+        cautarea in stanga. Altfel, caut in partea dreapta a intervalului, deoarece inseamna ca maximul gasit este prea mic. In final, afisez ret final. 
+        *Complexitatea problemei este de O(N * log(right initial)), unde N este nr masinilor, iar right initial este suma tuturor greutatilor masinilor.
+        2. Walsh: Am abordat aceasta problema ca o remodelare a problemei Z-Parcurgere, implementata in cadrul laboratorului, dar cu mic adjustari, astfel:
+        * functia get_value primeste coordonatele elementului si dimensiunea tabloului bidimensional. Initial, calcularea dimensiunii 
+        unui cadran este data de impartirea dimensiunii tabloului mare (half), apoi facem discutie in functie de cadranul in care se
+        afla elementul si aplicam recursiv aceeasi functie in cadranul corespunzator, eventual cu translatarea coordonatelor (elementele din cadranele 2, 3 si 4 trebuie 
+        readuse in cadranul 1), respectiv cu aplicarea unei negari (cadranul 4).
+        * in main, pentru fiecare pereche (x, y), este apelata functia get_value(N, x, y), unde N reprezinta dimensiunea tabloului bidimensional.
+        * Complexitatea problemei este de O(log(N)), fiindca, la fiecare pas, se injumatateste dimensiunea submatricei.
+
+        II) Problema medie-grea:
+            1) Bad GPT: Am abordat aceasta problema ca o remodelare a problemei Fibonacci, insa dusa la un nivel foarte complex, astfel:
+            * Initial, am incercat sa fac o inductie, pornind de la siruri de forma n? sau u?, unde ? reprezinta lungimea secventei literei respective. Am constatat ca, 
+            pentru ? = 1, exista o singura posibilitate de scriere, pentru ? = 2, exista 2 posibilitati de scriere (nn/m, respectiv uu/w), pentru ? = 3, exista 3 
+            posibilitati (2 + 1) si asa mai departe.
+            * in functia main, parcurg sirul primit, iar cand intalnesc o pereche litera-cifra de forma (n, ?), respectiv (u, ?),
+            aplic Fibonacci pe ?, unde ? este lungimea secventei, apoi multiplic rezultatul cu Fibonacci ul respectiv si fac modulo 10^9 + 7 pentru a nu avea overflow. 
+            Ignor perechile litera-cifra care nu sunt de forma amintita anterior, deoarece ele nu au o scriere specifica, astfel nu afecteaza rezultatul in niciun fel, 
+            ramanand neschimbate. In final, afisez rezultatul final.
+            * foarte important de mentionat este faptul ca, pentru inputuri foarte mari, clasica abordare liniara a problemei Fibonacci nu este posibila, astfel aceasta 
+            a trebuit imbunatatia pentru a avea o complexitatate mai buna decat O(N). Astfel, am abordat aceasta problema folosind lucrul cu matrici in 
+            felul urmator:initial, am definit matricea ca un struct cu 4 elemente (se lucreaza cu dimensiunea 2x2), respectiv constructorul care apartine structurii 
+            Matrix ce initializeaza elementele. Pornesc de la matricea de baza specifica acestei probleme de 2x2 T = [1 1 1 0] care are urmatoarea proprietate:
+             T^n = [F(n+1) F(n) F(n) F(n−1)], iar F(n) este elementul de stanga sus. Complexitatea de O(log(N)) este data de faptul ca la fiecare pas 
+             impart n la 2 => log(n) pasi
+            * Complexitatea problemei este de O(N), deoarece este o parcurgere liniara a sirului primit. De asemenea, fiecare apel Fibonacci se face in O(log(?)),
+             unde ?  este lungimea numerica a unei secvente n sau u. 
+
+        III) Problema grea:
+            1) Regele: Am abordat aceasta problema astfel: 
+            * functia calculateEdgeCosts primeste coordonatele oraselor, iar pentru fiecare oras, calculeaza distanta pana la orasele
+            invecinate
+            * in functia computeMaxWeightCoverage abordez problema, folosind programare dinamica. Aceasta functie calculeaza, pentru fiecare posibil numar de
+            orase active k, care este costul minim necesar pentru a activa k orase. Important de precizat este faptul ca, in abordarea
+            acestei probleme, folosind programare dinamica, am ales ca reprezentare 2 vectori distincti in loc de o matrice, deoarece
+            capteaza corect starile, separand clar cazurile in care ultimul oras este sau nu selectat. Consider ca abordarea cu o matrice
+            tridimensionala de tipul dp[i][k][prev], unde i reprezinta pozitia din secventa pe care o analizez, k nr de orase selectate
+            pana acum si prev contorul care specifica daca orasul anterior a fost sau nu selectat, este mult mai stufoasa si, totodata, 
+            complexitatea spatiala devine o problema la inputuri mai mari. Cei 2 vectori, dp_current0, in care stochez costul 
+            minim pentru k orase fara a activa ruta curenta, respectiv dp_current1, in care stochez costul minim pentru k orase activand
+            ruta curenta, sunt actualizati permanent de-a lungul parcurgerii secventei, rezultatul lor final fiind stocat in dp_next0, 
+            respectiv dp_next1.
+            * in final, construiesc vectorul MaxWeights, care contine, pentru fiecare posibil numar de orase k active, costul minim necesar
+            pentru a activa k orase. 
+            * functia findMaxCitiesUnderCost foloseste cautarea binara pentru a gasi cel mai mare k astfel incat maxWeights[k] <= M, unde 
+            M este nr de negustori, maxWeights[k] costul pentru a acoperi k orase. 
+            * in main, nu fac altceva decat, pentru fiecare M[i] intrebare, sa determin cate orase active pot fi sustinute cu M[i] negustori.
+            * complexitatea problemei este data de: calculateEdgeCosts care este in O(N), computeMaxWeightCoverage in O(N^2), findMaxCitiesUnderCost in O(log(N)),
+            iar in main citirea datelor O(N + Q), respectiv prelucrarea pentru fiecare intrebare Q * O(log(N)) => complexitatea finala este O(N^2 + Q * log N), 
+            unde Q este numarul de interogari.
